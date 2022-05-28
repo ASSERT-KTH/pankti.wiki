@@ -1,0 +1,1 @@
+# Tutorial on generating tests + mocks with rick 
