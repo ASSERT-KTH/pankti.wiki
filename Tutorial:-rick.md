@@ -1,4 +1,4 @@
-# A tutorial on generating tests + mocks with rick
+# A tutorial on generating tests + mocks with rick _(WIP)_
 
 ##### Note: Steps 1, 2, 4, and 6 are the same as those in the [pankti tutorial](https://github.com/castor-software/pankti/wiki/Tutorial:-pankti)
 
