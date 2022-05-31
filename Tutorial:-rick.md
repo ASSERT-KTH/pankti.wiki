@@ -1,4 +1,4 @@
-# A tutorial on generating tests + mocks with rick _(WIP)_
+# A tutorial on generating tests + mocks with rick
 
 ### Step 1: Setting up
 
@@ -192,9 +192,9 @@ Create a new project module within Shopizer called `rick-tests`, add the followi
 ...
 ```
 
-Create the package `com.salesmanager.core.business.utils.ProductPriceUtils` under `src/test/java` within this new module. Copy the generated test inside this package. Also create `src/test/resources/` and add the generated resource files. The generated tests are now ready to run!
+Create the package `com.salesmanager.core.business.utils` under `src/test/java/` within this new module. Copy the generated test inside this package. Also create `src/test/resources/` and add the generated resource files. The generated tests are now ready to run!
 
-Note: Deserialization for `java.sql.Date` and `java.sql.Timestamp` fails, causing the tests to fail. Here's a fix, to be added to the generated test:
+**Note**: Deserialization for `java.sql.Date` and `java.sql.Timestamp` fails, causing the tests to fail. Here's a fix, to be added to the generated test:
 
 ```
   @BeforeAll
