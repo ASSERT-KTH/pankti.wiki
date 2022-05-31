@@ -87,7 +87,7 @@ public class CounterAspect {
 ```
 The methods annotated with `@OnBefore` and `@OnReturn` within `TargetMethodAdvice` tell Glowroot to increment a counter whenever `getPriceForQuantity(long)` gets invoked, and update a file with this value.
 
-Next, modify `./src/main/resources/META-INF/glowroot.plugin.json` to add our aspect class:
+Next, let's modify `./src/main/resources/META-INF/glowroot.plugin.json` to add our aspect class:
 
 ```diff
 
@@ -121,8 +121,8 @@ This produces `pankti-instrument/target/pankti-instrument-<version>-jar-with-dep
 
 ### Step 3: Executing DemoSite
 
-Now that we've added the plugin with the instructions to monitor the invocations of `getPriceForQuantity`, run DemoSite (make sure you've modified the DemoSite POM as presented in Step 1). Click around the website and interact with the products, add them to the cart, etc. You'll find that `/tmp/pankti-object-data/` has two files.
-The first one, `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices.getPriceForQuantity_long-count.txt` has the invocation counter that gets updated with each invocation of `getPriceForQuantity`. The second file is called `invoked-methods.csv`, which in this case would have `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices.getPriceForQuantity_long`. You can stop the DemoSite server when you're done interacting with the site.
+Now that we've added the plugin with the instructions to monitor the invocations of `getPriceForQuantity`, run DemoSite (make sure you've modified the DemoSite POM as presented in Step 1). Click around the website and interact with the products, add them to the cart, etc. You'll find that `/tmp/pankti-object-data/` now has two files.
+The first one, `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices.getPriceForQuantity_long-count.txt` has the invocation counter that gets updated with each invocation of `getPriceForQuantity`. The second file is called `invoked-methods.csv`, which in our case would have `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices.getPriceForQuantity_long`. You can stop the DemoSite server when you're done interacting with the site.
 
 ---
 
