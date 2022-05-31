@@ -2,7 +2,7 @@
 
 [**Instrumentation**](https://docs.oracle.com/javase/7/docs/api/java/lang/instrument/Instrumentation.html) allows us to add extra instructions on top of our code, without modifying the code itself. We might want to do this for several reasons, such as logging, monitoring, calculating code coverage, etc.
 
-In **pankti** and **rick** we use instrumentation to serialize objects when a method is invoked during the execution of an application. For this tutorial, we do a simpler version, which simply counts the number of times a specific method gets invoked during the execution of an application.
+In **pankti** and **rick**, we use instrumentation to serialize objects when a method is invoked during the execution of an application. For this tutorial, we use instrumentation to simply count the number of times a specific method gets invoked during the execution of an application.
 
 ### Step 1: Setting up
 
