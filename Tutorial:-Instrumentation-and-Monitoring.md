@@ -2,8 +2,7 @@
 
 [**Instrumentation**](https://docs.oracle.com/javase/7/docs/api/java/lang/instrument/Instrumentation.html) allows us to add extra instructions on top of our code, without modifying the code itself. We might want to do this for several reasons, such as logging, monitoring, calculating code coverage, etc.
 
-In **pankti** and **rick** we use instrumentation to serialize objects when a method is invoked during the execution of an application. For this tutorial, we do a simpler kind of instrumentation to simply count the number of times a specific method gets invoked during the execution of 
-DemoSite. Let's go with the method 
+In **pankti** and **rick** we use instrumentation to serialize objects when a method is invoked during the execution of an application. For this tutorial, we do a simpler kind of instrumentation to simply count the number of times a specific method gets invoked during the execution of an application.
 
 ### Step 1: Setting up
 
@@ -53,33 +52,86 @@ You can try to attach glowroot as a `javaagent` to DemoSite, by updating its POM
 
 ### Step 2: Instrumenting a method
 
-**Instrumentation** allows us to add extra instructions on top of our code, without modifying the code itself. We might want to do this for several reasons, such as logging, monitoring, calculating code coverage, etc. In **pankti** and **rick** we use instrumentation (provided by Glowroot) to serialize objects when a method is invoked during the execution of an application. For this tutorial, we do a simpler kind of instrumentation to simply count the number of times a specific method gets invoked during the execution of DemoSite. Let's go with the method 
+Let's instrument the method `getPriceForQuantity(long)` defined within the class `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices`, and count the number of times it gets invoked as DemoSite executes.
 
 First,
 ```
 cd pankti-instrument/
 ```
 
-Since the `./extracted-methods-BroadLeafCommerce.csv` we created in Step 2 has a lot of methods, we can find a list of classes with the most methods with the following:
+Find the class `se.kth.castor.pankti.instrument.plugins.CounterAspect`. The nested `TargetMethodAdvice` within `CounterAspect` has the `@Pointcut` annotation. This is where we specify the `className`, the `methodName`, the `methodParameterTypes`, and a descriptive `timerName` for the method we want to instrument. Let's replace the placeholder values with the details of `getPriceForQuantity(long)`.
+
+```diff
+public class CounterAspect {
+  private static int INVOCATION_COUNT;
+
+- @Pointcut(className = "fully.qualified.path.to.class",
+-           methodName = "methodToInstrument",
+-           methodParameterTypes = {"param1", "param2"},
+-           timerName = "Timer - name")
++ @Pointcut(className = "org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices",
++           methodName = "getPriceForQuantity",
++           methodParameterTypes = {"long"},
++           timerName = "Timer - DynamicSkuPrices.getPriceForQuantity")
+  public static class TargetMethodAdvice implements AdviceTemplate {
+    ...
+
+    @OnBefore
+    ...
+
+    @OnReturn
+    ...
+  }
+}
 
 ```
-python3 find-cuts.py ../pankti-extract/extracted-methods-BroadLeafCommerce.csv
-```
-
-This creates two files: `./cuts.txt` and `./cuts-mockables.txt`.
-We'll use `cuts.txt` for test generation with pankti. It has a list of classes, as well the number of target methods within them.
-Let's pick ` org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices` which has 6 potential target methods that we can instrument.
+The methods annotated with `@OnBefore` and `@OnReturn` within `TargetMethodAdvice` tell Glowroot to increment a counter whenever `getPriceForQuantity(long)` gets invoked, and update a file with this value.
 
 ```
-python3 instrument.py ../pankti-extract/extracted-methods-BroadLeafCommerce.csv  org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices`
+mvn clean install
+```
+Next, modify `./src/main/resources/META-INF/glowroot.plugin.json` to add our aspect class:
+
+```diff
+
+{
+  "name": "pankti/rick plugin to serialize objects",
+  "id": "pankti-rick-plugin",
+  "properties": [
+    {
+      "name": "stackTraceThresholdMillis",
+      "type": "double",
+      "default": 0.0,
+      "label": "Stack trace threshold (millis)",
+      "checkboxLabel": "",
+      "description": "Any query that exceeds this threshold will have a stack trace captured and attached to it. An empty value will not collect any stack traces, a zero value will collect a stack trace for every query."
+    }
+  ],
+  "aspects": [
++   "se.kth.castor.pankti.instrument.plugins.CounterAspect"
+  ]
+}
 ```
 
-This generates 6 aspect classes (`MethodAspect1` to `MethodAspect6`) in `se.kth.castor.pankti.instrument.plugins` and also updates `pankti-instrument/src/main/resources/META-INF/glowroot.plugin.json` with this list of new aspects. We can finally package this into a plugin with
-
+That's it! We can now package this into a plugin with 
 ```
 mvn clean install
 ```
 
 This produces `pankti-instrument/target/pankti-instrument-<version>-jar-with-dependencies.jar`. Copy this jar and paste it in the `glowroot/plugins/` directory we created in Step 1.
+
+---
+
+### Step 3: Executing DemoSite
+
+Now that we've added the plugin with the instructions to monitor the invocations of `getPriceForQuantity`, run DemoSite (make sure you've modified the DemoSite POM as presented in Step 1). Click around the website and interact with the products, add them to the cart, etc. You'll find that `/tmp/pankti-object-data/` has two files.
+The first one, `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices.getPriceForQuantity_long-count.txt` has the invocation counter that gets updated with each invocation of `getPriceForQuantity`. The second file is called `invoked-methods.csv`, which in this case would have `org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices.getPriceForQuantity_long`. You can stop the DemoSite server when you're done interacting with the site.
+
+---
+
+### Conclusion
+
+With this tutorial, we learned how to instrument a method with Glowroot, and how to see this instrumentation in action.
+You can now head over to the [**pankti**](https://github.com/castor-software/pankti/wiki/Tutorial:-pankti) and [**rick**](https://github.com/castor-software/pankti/wiki/Tutorial:-rick) tutorials, to see how we use instrumentation to serialize objects, and use them to generate tests.
 
 ---
