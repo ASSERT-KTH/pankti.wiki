@@ -87,9 +87,6 @@ public class CounterAspect {
 ```
 The methods annotated with `@OnBefore` and `@OnReturn` within `TargetMethodAdvice` tell Glowroot to increment a counter whenever `getPriceForQuantity(long)` gets invoked, and update a file with this value.
 
-```
-mvn clean install
-```
 Next, modify `./src/main/resources/META-INF/glowroot.plugin.json` to add our aspect class:
 
 ```diff
