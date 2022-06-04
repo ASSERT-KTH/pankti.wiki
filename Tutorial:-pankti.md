@@ -76,7 +76,7 @@ We'll use `cuts.txt` for test generation with pankti. It has a list of classes, 
 Let's pick ` org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices` which has 6 potential target methods that we can instrument.
 
 ```
-python3 instrument.py ../pankti-extract/extracted-methods-BroadLeafCommerce.csv  org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices`
+python3 instrument.py ../pankti-extract/extracted-methods-BroadLeafCommerce.csv  org.broadleafcommerce.core.catalog.service.dynamic.DynamicSkuPrices
 ```
 
 This generates 6 aspect classes (`MethodAspect1` to `MethodAspect6`) in `se.kth.castor.pankti.instrument.plugins` and also updates `pankti-instrument/src/main/resources/META-INF/glowroot.plugin.json` with this list of new aspects. We can finally package this into a plugin with
